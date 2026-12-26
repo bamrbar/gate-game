@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dreaming Grove</title>
+<meta name="claude:search" content="A cartoon puzzle game that practices 5th grade math. Drag raindrops, weights, stars and shapes to wake five sleepy trees and bring color back to a grey forest. 20 puzzles on fractions, decimals, expressions, volume, units and coordinates, with hints, explanations and scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2350;--sun:#ffc928;--pink:#e0457b;--paper:#fffdf7;--head:'Baloo 2','Trebuchet MS',sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 17px/1.4 Nunito,'Trebuchet MS',sans-serif;background:#cfd3da;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1,h2,h3{font-family:var(--head);line-height:1.05}
+button{font:800 18px/1 var(--head);color:var(--ink);border:3px solid var(--ink);border-radius:16px;background:var(--paper);min-height:48px;padding:6px 16px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+button:hover:not(:disabled){filter:brightness(1.06)}button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.big{background:var(--sun);font-size:22px;min-height:56px;padding:8px 26px}
+.quiet{background:var(--paper)}
+#world{position:fixed;inset:0;filter:grayscale(1) contrast(.92);transition:filter 1.6s ease}
+#world svg{width:100%;height:100%;display:block}
+.won #world,[data-screen=home] #world,[data-screen=map] #world{filter:none}
+main{position:relative;height:100dvh}
+main>section{height:100%}#play{overflow:clip}
+
+/* title */
+#home{display:grid;place-items:start center;text-align:center;padding:7vh 16px;overflow:hidden}
+#home h1{font-size:clamp(44px,9vw,92px);font-weight:800;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
+#home p{font-size:clamp(17px,2.4vw,22px);margin:10px auto 20px;max-width:28em;background:var(--paper);border-radius:14px;padding:8px 16px;width:fit-content}
+#home .big{font-size:28px;padding:12px 44px}
+#titleArt{position:absolute;inset:0}#titleArt div{position:absolute;bottom:-1vh}#titleArt svg{display:block;height:100%}
+.t1{height:min(66vh,90vw);left:max(-4vw,calc(50% - 560px))}.t2{height:min(40vh,62vw);right:max(4vw,calc(50% - 420px))}.t3{height:min(17vh,28vw);right:max(36vw,calc(50% - 190px))}
+#home .mute{position:absolute;top:14px;right:14px}
+
+/* map */
+#map{overflow-y:auto;padding:16px 16px 60px}
+#map header{max-width:900px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#map h1{font-size:34px;flex:1 1 auto;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#sum{background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:6px 16px;font:800 20px var(--head)}
+#list{max-width:900px;margin:auto;list-style:none;display:grid;gap:14px}
+.ch{display:grid;grid-template-columns:minmax(110px,30%) 1fr;background:var(--paper);border:4px solid var(--ink);border-radius:26px;overflow:hidden}
+.pic{position:relative;min-height:150px;overflow:hidden;transition:filter 1s}.pic svg{position:absolute;inset:0;width:100%;height:100%}.pic .tree{inset:auto 0 -12% 0;height:108%}
+.grey .pic{filter:grayscale(1)}
+.info{padding:16px 18px;display:grid;gap:4px;align-content:center}.info h2{font-size:25px}
+.dots{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.dots button{width:50px;height:50px;border-radius:50%;padding:0;font-size:22px;background:#fff}.dots .ok{background:#8ddc7f}
+.dots button:not(.ok):not(:disabled){background:var(--sun);animation:pulse 1.4s infinite}
+.dots span{font:800 18px var(--head);margin-left:4px}
+
+/* play */
+#play{display:grid;padding:10px;gap:10px;grid-template:"side stage pal" minmax(0,1fr)/minmax(250px,330px) minmax(0,1fr) minmax(0,250px)}
+#side{grid-area:side;display:flex;flex-direction:column;gap:10px;z-index:2}
+.nav{display:flex;gap:8px;align-items:center}.nav button{padding:6px 10px;white-space:nowrap}
+#score{margin-left:auto;background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:4px 14px;font:800 18px var(--head);white-space:nowrap}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:14px 16px}
+#where{font-size:14px}#title{font-size:27px;margin:2px 0 6px}#goal{font-size:18px}
+#mossBox{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;margin-top:auto}#mossPic svg{width:100%;display:block}
+.talk #mossPic{animation:hop .5s}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tools #hint{grid-column:1/-1}.tools #go{grid-column:1/-1;font-size:23px}
+#stage{grid-area:stage;display:grid;place-items:center;min-height:0}
+#bubble{height:min(100%,100vw);aspect-ratio:1;max-width:100%;background:rgba(255,253,247,.93);border:5px solid var(--ink);border-radius:44px;transition:background 1s;display:flex}
+.won #bubble{background:rgba(255,253,247,.8)}
+#board{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--head);font-weight:800;overflow:visible}
+#pal{grid-area:pal;position:relative;pointer-events:none}
+#tree{position:absolute;right:-20px;bottom:-14px;width:310px;filter:grayscale(.85);transition:filter 1.6s}.won #tree{filter:none}#tree svg{width:100%;display:block}#juniPic{position:absolute;right:170px;bottom:-10px;width:112px}
+#juniPic svg{width:100%;display:block}
+.sleep{opacity:1}.awake{opacity:0}.won .sleep{opacity:0}.won .awake{opacity:1}
+.tree{overflow:visible}
+
+.piece{cursor:grab;transition:transform .32s cubic-bezier(.3,1.4,.5,1);outline-offset:0}
+.piece.drag{transition:none;cursor:grabbing}.piece.drag .bob{animation:none;scale:1.12}
+.piece.fixed{cursor:default;pointer-events:none}.piece.fixed .bob{animation:none}
+.piece.gone{opacity:0;transition:opacity .2s;pointer-events:none}
+.piece.sel .bob{animation:wig .5s infinite}
+.bob{animation:bob 3.4s ease-in-out infinite}
+.btn{cursor:pointer}.btn .face{transition:scale .12s}.btn:hover .face{scale:1.06}.btn:active .face{scale:.9}
+.glide{transition:transform .55s cubic-bezier(.4,1.3,.5,1)}
+.zone{fill:#ffc928;fill-opacity:.18;stroke:#e0457b;stroke-width:4;stroke-dasharray:10 10;cursor:pointer}
+#hot *{fill:#ffc928;fill-opacity:.35;stroke:#e0457b;stroke-width:6;pointer-events:none}
+.shake{animation:shake .45s}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;font-size:.86em;margin:0 .12em}.fr i{font-style:normal;padding:1px 3px}.fr i:last-child{border-top:2.5px solid}.fr b{position:absolute;opacity:0}
+
+/* cards */
+#sheet{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:rgba(43,35,80,.45);z-index:5;overflow:auto}
+#sheet[data-kind=score]{background:rgba(43,35,80,.2)}#sheet[data-kind=right]{background:rgba(43,35,80,.12);place-items:end center}
+#sheetIn{width:min(620px,100%);background:var(--paper);border:5px solid var(--ink);border-radius:30px;padding:22px;display:grid;gap:14px;overflow:clip;animation:rise .4s cubic-bezier(.3,1.5,.5,1)}
+#sheet h2{font-size:32px}#sheet h3{font-size:19px;margin-bottom:4px}
+.top{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}.top>svg{width:100%}.why{font-size:19px;margin-top:6px}
+.lesson{background:#e6f4ff;border-radius:18px;padding:12px 16px}[data-kind=right] .lesson{background:#dcf7d6;font-size:20px}.lesson ol{padding-left:22px;display:grid;gap:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row .big{flex:1 1 200px}
+.cast{display:flex;justify-content:center;align-items:end;gap:14px;height:190px}.cast svg{height:100%}.cast .moss{height:50%}
+.line{font-size:23px;line-height:1.35;text-align:center;min-height:2.7em}
+.stars{display:flex;gap:6px}.stars svg{width:52px;animation:pop .5s backwards cubic-bezier(.3,1.8,.5,1)}.stars path{fill:#ddd8e6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.stars .on path{fill:var(--sun)}
+.pts{font:800 24px var(--head)}
+[data-kind=score] #sheetIn{text-align:center}[data-kind=score] .stars{justify-content:center}[data-kind=score] .stars svg{width:72px}
+.total{font:700 22px var(--head)}.total strong{font-size:60px;line-height:1;font-weight:800}
+.badge{justify-self:center;background:var(--pink);color:#fff;border-radius:99px;padding:6px 20px;font:800 21px var(--head)}
+.bars{list-style:none;display:grid;gap:8px;text-align:left}.bars li{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 40px;gap:10px;align-items:center;font-size:16px}.bars i{height:16px;border-radius:9px;background:#e4dff0;overflow:hidden}.bars b{display:block;height:100%;background:#5cbf6b;border-radius:9px}.bars em{font:800 18px var(--head);text-align:right}
+#party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}#party i{position:absolute;top:-24px;width:14px;height:20px;animation:conf 2.4s linear forwards}
+
+@keyframes conf{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes wig{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes pulse{50%{box-shadow:0 4px 0 var(--ink),0 0 0 8px rgba(255,201,40,.45)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes rise{from{transform:translateY(60px) scale(.94);opacity:0}}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+@keyframes fall{to{transform:translate(-60px,1300px)}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes drift{50%{transform:translateX(70px)}}
+@keyframes sway{50%{transform:rotate(1.4deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes dance{25%{transform:translateY(-18px) rotate(-5deg)}75%{transform:translateY(-18px) rotate(5deg)}}
+@keyframes wave{50%{transform:rotate(-14deg)}}
+@keyframes lids{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes draw{from{stroke-dasharray:0 900}to{stroke-dasharray:900 0}}
+.fall{animation:fall linear infinite}.blink{animation:blink 3s infinite}.drift{animation:drift 26s ease-in-out infinite}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:200px 420px}.spin{animation:turn 16s linear infinite}
+.arm{animation:wave 3s ease-in-out infinite;transform-origin:150px 168px}.lids{animation:lids 4.5s infinite;transform-origin:85px 88px}
+.draw{animation:draw 1.2s}.pop{animation:rise .3s}
+.won #juniPic,.won #mossPic,[data-kind=right] .juni,[data-kind=score] .juni,[data-kind=score] .moss{animation:dance .8s ease-in-out infinite}
+
+@media(max-width:1080px) and (orientation:landscape){#play{grid-template:"side stage" minmax(0,1fr)/minmax(230px,300px) minmax(0,1fr)}#pal{display:none}}
+@media(orientation:portrait){
+  #home{padding-top:84px}
+  #play{grid-template:"top" auto "stage" minmax(0,1fr) "bot" auto/minmax(0,1fr)}
+  #side{display:contents}.head{grid-area:top;display:grid;gap:8px}.foot{grid-area:bot;display:grid;gap:8px;z-index:2}#pal{display:none}
+  #title{font-size:22px;margin:0 0 2px}#goal{font-size:17px}#where{display:none}.card{padding:10px 14px}
+  .tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools #hint{grid-column:auto}.tools button{padding:6px 8px;font-size:17px}.tools #go{font-size:22px}
+  #mossBox{grid-template-columns:52px 1fr;padding:6px 12px;font-size:16px}
+}
+@media(orientation:landscape){.head,.foot{display:contents}}
+@media(max-height:640px) and (orientation:landscape){.card{padding:8px 12px}#title{font-size:21px}#goal,#mossBox{font-size:15px}#mossBox{grid-template-columns:48px 1fr}button{min-height:44px}#side{gap:7px;overflow-y:auto;padding-bottom:5px}#where{display:none}#home{padding-top:3vh}#home h1{font-size:46px}#sheetIn{gap:8px;padding:14px}.cast{height:110px}.top{grid-template-columns:64px 1fr}}
+@media(max-width:480px){#sheet h2{font-size:26px}.top{grid-template-columns:70px 1fr;gap:12px}.line{font-size:20px}#sheetIn{padding:16px}.stars svg{width:42px}.info{padding:12px}.info h2{font-size:21px}.dots{gap:7px}.dots button{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-screen="home">
+<div id="world"></div>
+<main>
+  <section id="home">
+    <div id="titleArt"></div>
+    <div style="position:relative;z-index:1"><h1>The Dreaming Grove</h1><p>Five trees forgot their dreams, and the world went grey. Can you untangle them?</p><button id="begin" class="big">Play</button></div>
+    <button class="mute">Sound on</button>
+  </section>
+
+  <section id="map" hidden>
+    <header><h1>The Grove</h1><span id="sum"></span><button class="mute">Sound on</button></header>
+    <ul id="list"></ul>
+  </section>
+
+  <section id="play" hidden>
+    <div id="side">
+      <div class="head">
+        <div class="nav"><button id="back">Map</button><button class="mute">Sound on</button><span id="score"><span id="pts">100</span> points</span></div>
+        <div class="card"><p id="where"></p><h2 id="title"></h2><p id="goal"></p></div>
+      </div>
+      <div class="foot">
+        <div class="card" id="mossBox"><div id="mossPic"></div><p id="say" aria-live="polite"></p></div>
+        <div class="tools"><button id="go" class="big"></button><button id="undo">Undo</button><button id="again">Start over</button><button id="hint">Hint</button></div>
+      </div>
+    </div>
+    <div id="stage"><div id="bubble"><svg id="board" viewBox="0 0 800 800" role="group" aria-label="Puzzle board"><g id="art"></g><g id="hot"></g><g id="btns"></g><g id="pieces"></g><g id="zones"></g></svg></div></div>
+    <div id="pal"><div id="tree"></div><div id="juniPic"></div></div>
+  </section>
+</main>
+<div id="sheet" role="dialog" aria-modal="true" hidden><div id="sheetIn"></div></div>
+<div id="party"></div>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
